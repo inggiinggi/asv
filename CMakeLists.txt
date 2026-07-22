@@ -40,4 +40,9 @@ install(DIRECTORY
   DESTINATION share/${PROJECT_NAME}
 )
 
+install(PROGRAMS
+  node/steering_servo_node.py
+  DESTINATION lib/${PROJECT_NAME}
+)
+
 ament_package()

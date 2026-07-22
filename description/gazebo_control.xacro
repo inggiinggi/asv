@@ -1,0 +1,107 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <gazebo>
+        <!-- Menggunakan plugin diff-drive dengan pemanggilan berkas pustaka versi universal modern -->
+        <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+            
+            <!-- Memasukkan kedua roda kiri secara berurutan -->
+            <left_joint>front_left_wheel_joint</left_joint>
+            <left_joint>rear_left_wheel_joint</left_joint>
+            
+            <!-- Memasukkan kedua roda kanan secara berurutan -->
+            <right_joint>front_right_wheel_joint</right_joint>
+            <right_joint>rear_right_wheel_joint</right_joint>
+            
+            <wheel_separation>0.54</wheel_separation>
+            <wheel_diameter>0.14</wheel_diameter>
+
+            <max_wheel_torque>200</max_wheel_torque>
+            <max_linear_acceleration>10.0</max_linear_acceleration>
+
+            <!-- Parameter Output untuk mengaktifkan publikasi TF internal simulator -->
+            <publish_odom>true</publish_odom>
+            <publish_odom_tf>true</publish_odom_tf>
+            <publish_wheel_tf>false</publish_wheel_tf>
+            <tf_topic>/tf</tf_topic>
+
+            <!-- Set topik global /cmd_vel -->
+            <topic>/cmd_vel</topic>
+            <odom_topic>/odom</odom_topic>
+            <frame_id>odom</frame_id>
+            <child_frame_id>base_link</child_frame_id>
+            <odom_publisher_frequency>30</odom_publisher_frequency>
+        </plugin>
+
+        <!-- Pustaka visualisasi sendi roda di RViz -->
+        <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+            <topic>joint_states</topic>
+            <joint_name>front_left_wheel_joint</joint_name>
+            <joint_name>rear_left_wheel_joint</joint_name>
+            <joint_name>front_right_wheel_joint</joint_name>
+            <joint_name>rear_right_wheel_joint</joint_name>
+            <joint_name>front_left_wheel_steering_joint</joint_name>
+            <joint_name>rear_left_wheel_steering_joint</joint_name>
+            <joint_name>front_right_wheel_steering_joint</joint_name>
+            <joint_name>rear_right_wheel_steering_joint</joint_name>
+        </plugin>
+
+
+        <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+            <joint_name>front_left_wheel_steering_joint</joint_name>
+            <topic>/servo/front_left_steering/cmd</topic>
+            <p_gain>10.0</p_gain>
+            <i_gain>0.1</i_gain>
+            <d_gain>0.5</d_gain>
+            <i_max>1.0</i_max>
+            <i_min>-1.0</i_min>
+            <cmd_max>50.0</cmd_max>
+            <cmd_min>-50.0</cmd_min>
+        </plugin>
+
+        <!-- Servo Steering: Front Right -->
+        <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+            <joint_name>front_right_wheel_steering_joint</joint_name>
+            <topic>/servo/front_right_steering/cmd</topic>
+            <p_gain>10.0</p_gain>
+            <i_gain>0.1</i_gain>
+            <d_gain>0.5</d_gain>
+            <i_max>1.0</i_max>
+            <i_min>-1.0</i_min>
+            <cmd_max>50.0</cmd_max>
+            <cmd_min>-50.0</cmd_min>
+        </plugin>
+
+        <!-- Servo Steering: Rear Left -->
+        <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+            <joint_name>rear_left_wheel_steering_joint</joint_name>
+            <topic>/servo/rear_left_steering/cmd</topic>
+            <p_gain>10.0</p_gain>
+            <i_gain>0.1</i_gain>
+            <d_gain>0.5</d_gain>
+            <i_max>1.0</i_max>
+            <i_min>-1.0</i_min>
+            <cmd_max>50.0</cmd_max>
+            <cmd_min>-50.0</cmd_min>
+        </plugin>
+
+        <!-- Servo Steering: Rear Right -->
+        <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+            <joint_name>rear_right_wheel_steering_joint</joint_name>
+            <topic>/servo/rear_right_steering/cmd</topic>
+            <p_gain>10.0</p_gain>
+            <i_gain>0.1</i_gain>
+            <d_gain>0.5</d_gain>
+            <i_max>1.0</i_max>
+            <i_min>-1.0</i_min>
+            <cmd_max>50.0</cmd_max>
+            <cmd_min>-50.0</cmd_min>
+        </plugin>
+
+        <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+            <render_engine>ogre2</render_engine>
+        </plugin>
+
+    </gazebo>
+
+</robot>

@@ -21,7 +21,6 @@ def generate_launch_description():
     robot_description_config = xacro.process_file(xacro_file).toxml()
     
     # Create a robot_state_publisher node
-    # Ditambahkan 'publish_frequency' agar TF statis/fixed dikirim ulang secara berkala
     params = {
         'robot_description': robot_description_config, 
         'use_sim_time': use_sim_time,
@@ -35,21 +34,12 @@ def generate_launch_description():
         parameters=[params]
     )
 
-    # Node joint_state_publisher_gui untuk mengontrol joint non-fixed via slider
-    node_joint_state_publisher_gui = Node(
-        package='joint_state_publisher_gui',
-        executable='joint_state_publisher_gui',
-        output='screen',
-        parameters=[{'use_sim_time': use_sim_time}]
-    )
-
-    # Launch!
+    # Launch! (Node GUI dihapus agar tidak menabrak sistem koordinat odom & fisik Gazebo)
     return LaunchDescription([
         DeclareLaunchArgument(
             'use_sim_time',
             default_value='false',
             description='Use sim time if true'),
 
-        node_robot_state_publisher,
-        node_joint_state_publisher_gui
+        node_robot_state_publisher
     ])

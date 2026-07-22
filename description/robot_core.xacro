@@ -15,10 +15,11 @@
 
 
     <!-- ==================== CHASSIS (DECK ATAS) ==================== -->
+    <!-- PERBAIKAN FISIK: Nilai Z dinaikkan dari 0.265 menjadi 0.355 agar ban menyentuh lantai -->
     <joint name="chassis_joint" type="fixed">
         <parent link="base_link"/>
         <child link="chassis"/>
-        <origin xyz="0 0 0.265"/>
+        <origin xyz="0 0 0.355"/>
     </joint>
 
     <link name="chassis">
@@ -91,12 +92,61 @@
     </link>
 
 
-    <!-- ==================== DEFINISI 4 BAN (RODA) ==================== -->
+    <!-- ==================== DEFINISI 4 BAN DENGAN GARPU PENGAPIT CASTER LOCK 90 DEG ==================== -->
     <xacro:macro name="wheel" params="name x_offset y_offset">
-        <joint name="${name}_joint" type="continuous">
+        
+        <!-- 1. Sendi Poros Garpu (Tipe diganti REVOLUTE dengan batas limit absolut 90 derajat) -->
+        <joint name="${name}_steering_joint" type="revolute">
             <parent link="chassis"/>
+            <child link="${name}_steering_link"/>
+            <origin xyz="${x_offset} ${y_offset} -0.265" rpy="0 0 0"/>
+            <axis xyz="0 0 1"/>
+            <!-- KUNCI: Batas rotasi diatur dari -1.57 rad (-90 deg) sampai +1.57 rad (+90 deg) -->
+            <limit lower="-1.57" upper="1.57" effort="100.0" velocity="10.0"/>
+        </joint>
+
+        <!-- Link Visualisasi Garpu Sesuai Gambar Sketsa (Simetris Mengapit Roda) -->
+        <link name="${name}_steering_link">
+            <!-- Batang Shaft Vertikal Atas -->
+            <visual>
+                <origin xyz="0 0 -0.03" rpy="0 0 0"/>
+                <geometry>
+                    <cylinder radius="0.015" length="0.06"/>
+                </geometry>
+                <material name="blue"/>
+            </visual>
+            <!-- Garpu Pengapit Sisi Kiri Ban -->
+            <visual>
+                <origin xyz="0 0.025 -0.08" rpy="0 0 0"/>
+                <geometry>
+                    <box size="0.04 0.01 0.06"/>
+                </geometry>
+                <material name="blue"/>
+            </visual>
+            <!-- Garpu Pengapit Sisi Kanan Ban -->
+            <visual>
+                <origin xyz="0 -0.025 -0.08" rpy="0 0 0"/>
+                <geometry>
+                    <box size="0.04 0.01 0.06"/>
+                </geometry>
+                <material name="blue"/>
+            </visual>
+            <collision>
+                <origin xyz="0 0 -0.06" rpy="0 0 0"/>
+                <geometry>
+                    <box size="0.05 0.06 0.12"/>
+                </geometry>
+            </collision>
+            <xacro:inertial_box mass="0.3" x="0.05" y="0.06" z="0.12">
+                <origin xyz="0 0 -0.06" rpy="0 0 0"/>
+            </xacro:inertial_box>
+        </link>
+
+        <!-- 2. Sendi Putaran Roda Utama (Tetap continuous untuk maju mundur via teleop) -->
+        <joint name="${name}_joint" type="continuous">
+            <parent link="${name}_steering_link"/>
             <child link="${name}_link"/>
-            <origin xyz="${x_offset} ${y_offset} -0.265" rpy="-${pi/2} 0 0"/>
+            <origin xyz="0 0 -0.09" rpy="-${pi/2} 0 0"/>
             <axis xyz="0 0 1"/>
         </joint>
 
@@ -112,16 +162,17 @@
                     <cylinder radius="0.07" length="0.04"/>
                 </geometry>
             </collision>
-            <xacro:inertial_cylinder mass="0.5" radius="0.07" length="0.04">
+            <xacro:inertial_cylinder mass="1.5" radius="0.07" length="0.04">
                 <origin xyz="0 0 0" rpy="0 0 0"/>
             </xacro:inertial_cylinder>
         </link>
     </xacro:macro>
 
-    <xacro:wheel name="rear_left_wheel" x_offset="-0.25" y_offset="0.27" />
-    <xacro:wheel name="front_left_wheel" x_offset="0.25" y_offset="0.27" />
-    <xacro:wheel name="rear_right_wheel" x_offset="-0.25" y_offset="-0.27" />
-    <xacro:wheel name="front_right_wheel" x_offset="0.25" y_offset="-0.27" />
+    <!-- POSISI BAN: Tetap berada tepat di bawah badan lambung kapal -->
+    <xacro:wheel name="rear_left_wheel"   x_offset="-0.25" y_offset="0.175" />
+    <xacro:wheel name="front_left_wheel"  x_offset="0.25"  y_offset="0.175" />
+    <xacro:wheel name="rear_right_wheel"  x_offset="-0.25" y_offset="-0.175" />
+    <xacro:wheel name="front_right_wheel" x_offset="0.25"  y_offset="-0.175" />
 
 
     <!-- ==================== POSISI SENSOR ==================== -->
@@ -170,7 +221,30 @@
         </visual>
     </link>
 
-    <!-- 4. Pixhawk 6C (IMU) - SEKARANG DI BAGIAN TENGAH KAPAL (xyz="0 0 0.165") -->
+    <!-- ==================== SENSOR KAMERA 1 (ATAS) ==================== -->
+    <gazebo reference="camera1_link">
+        <sensor name="camera1_sensor" type="camera">
+            <update_rate>30</update_rate>
+            <topic>camera1/image_raw</topic>
+            <camera>
+                <horizontal_fov>1.3962634</horizontal_fov>
+                <image>
+                    <width>640</width>
+                    <height>480</height>
+                    <format>R8G8B8</format>
+                </image>
+                <clip>
+                    <near>0.05</near>
+                    <far>50</far>
+                </clip>
+            </camera>
+            <always_on>true</always_on>
+            <visualize>true</visualize>
+        </sensor>
+    </gazebo>
+
+
+    <!-- 4. Pixhawk 6C (IMU) -->
     <joint name="imu_joint" type="fixed">
         <parent link="chassis"/>
         <child link="imu_link"/>
@@ -199,5 +273,27 @@
             <material name="blue"/>
         </visual>
     </link>
+
+    <!-- ==================== SENSOR KAMERA 2 (BAWAH) ==================== -->
+    <gazebo reference="camera2_link">
+        <sensor name="camera2_sensor" type="camera">
+            <update_rate>30</update_rate>
+            <topic>camera2/image_raw</topic>
+            <camera>
+                <horizontal_fov>1.3962634</horizontal_fov>
+                <image>
+                    <width>640</width>
+                    <height>480</height>
+                    <format>R8G8B8</format>
+                </image>
+                <clip>
+                    <near>0.05</near>
+                    <far>50</far>
+                </clip>
+            </camera>
+            <always_on>true</always_on>
+            <visualize>true</visualize>
+        </sensor>
+    </gazebo>
 
 </robot>
